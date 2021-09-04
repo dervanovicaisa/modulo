@@ -5,6 +5,27 @@ from werkzeug.wrappers import response
 app = Flask(__name__)
 
 
+def nzd_rek(a, b):
+    if a == 0:
+        return b
+    return int(nzd_rek(b % a, a))
+
+
+def upper(matrix):
+    while(matrix[0][0] != 0 and matrix[1][0] != 0):
+        if(matrix[0][0] >= matrix[1][0]):
+            q = int(matrix[0][0]/matrix[1][0])
+            matrix[0][0] = matrix[0][0]-q*matrix[1][0]
+            matrix[0][1] = matrix[0][1]-q*matrix[1][1]
+            matrix[0][2] = matrix[0][2]-q*matrix[1][2]
+        else:
+            r = int(matrix[1][0]/matrix[0][0])
+            matrix[1][0] = matrix[1][0]-r*matrix[0][0]
+            matrix[1][1] = matrix[1][1]-r*matrix[0][1]
+            matrix[1][2] = matrix[1][2]-r*matrix[0][2]
+    print(matrix)
+
+
 @app.route("/")
 def home():
     return render_template('index.html')
@@ -78,12 +99,6 @@ def nzd():
         return render_template('index.html', res5=result)
 
 
-def nzd_rek(a, b):
-    if a == 0:
-        return b
-    return int(nzd_rek(b % a, a))
-
-
 @app.route("/euler", methods=['POST'])
 def euler():
     if request.method == "POST":
@@ -101,41 +116,26 @@ def euler():
             return render_template('index.html', res6=num)
 
 
-def upper(matrix):
-    while(matrix[0][0] != 0 and matrix[1][0] != 0):
-        if(matrix[0][0] >= matrix[1][0]):
-            q = int(matrix[0][0]/matrix[1][0])
-            matrix[0][0] = matrix[0][0]-q*matrix[1][0]
-            matrix[0][1] = matrix[0][1]-q*matrix[1][1]
-            matrix[0][2] = matrix[0][2]-q*matrix[1][2]
-        else:
-            r = int(matrix[1][0]/matrix[0][0])
-            matrix[1][0] = matrix[1][0]-r*matrix[0][0]
-            matrix[1][1] = matrix[1][1]-r*matrix[0][1]
-            matrix[1][2] = matrix[1][2]-r*matrix[0][2]
-    print(matrix)
-
-
-@app.route("/invers", methods=['POST'])
-
-def invers():
+@app.route("/inverse", methods=['POST'])
+def inverse():
     if request.method == "POST":
         x = int(request.form['num1'])
-        y = int(1)
+        y = 1
         m = int(request.form['mod'])
-        if(nzd_rek(x, m) != 1 or m < 1):
-            result = "NaN"
+        num1 = 1
+        num0 = 0
+    if(nzd_rek(x, m) != 1 or m < 1):
+        result = 0
+    else:
+        if(x >= y):
+            matrix = [[x, num1, num0], [m, num1, num0]]
         else:
-            if(x >= y):
-                matrix = [[x, 1, 0], [m, 1, 0]]
-            else:
-                matrix = [[x, 1, 0], [m, 1, 0]]
-                upper(matrix)
-                if(matrix[0][0] > 0):
-                    result = (matrix[0][1](int(y))) % m
+            matrix = [[x, num1, num0], [m, num1, num0]]
+            upper(matrix)
+    if(matrix[num0][num0] > 0):
+        result = (matrix[num0][num1]*(y)) % m
 
-                else:
-                    result = (matrix[1][1](int(y))) % m
-    
-        return render_template('index.html', res7=result)
+    else:
+        result = (matrix[num1][num1]*(y)) % m
 
+    return render_template('index.html', res7=result)
