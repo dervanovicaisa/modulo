@@ -1,3 +1,31 @@
+
+
+.container{
+    width: 56vw;
+    margin: 12vh 0vw 0vh 20vw; 
+}
+.container-fluid{
+    border: #222 solid 1px;
+    width: 46vw;
+    padding: 6%;
+    height: 54vh;
+    background: bisque;
+    border-radius: 20px;
+}
+.container input{
+    margin: 10px;
+}
+.presult{
+    width: 100vw;
+}
+.submit{
+    background-color: #92dba8e7;
+    color: white;
+}
+.number, #result{
+    width: 7vw;
+}
+
 table {
     width: 50%;
     height: 300px;

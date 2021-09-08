@@ -10,143 +10,181 @@
 </head>
 
 <body>
-    <table>
-        <form action="{{ url_for('modadd') }}" method="post" enctype="multipart/form-data">
-            <tr>
-                <input type="number" name="num1" id="num1">
-            </tr>
-            <tr>
-                +
-            </tr>
-            <tr>
-                <input type="number" name="num2" id="num2">
-            </tr>
-            <tr>
-                mod
-            </tr>
-            <tr>
-                <input type="number" name="mod" id="mod">
-            </tr>
-            <tr>
-                <input type="submit" name="submit" value="=">
-            </tr>
-            <tr>
-                <input type="number" name="result" id="result" value="{{ res1 }}">
-            </tr>
-        </form>
-        <br>
-        <form action="{{ url_for('modsub') }}" method="post" enctype="multipart/form-data">
-            <tr>
-                <input type="number" name="num1" id="num1">
-            </tr>
-            <tr>
-                -
-            </tr>
-            <tr>
-                <input type="number" name="num2" id="num2">
-            </tr>
-            <tr>
-                mod
-            </tr>
-            <tr>
-                <input type="number" name="mod" id="mod">
-            </tr>
-            <tr>
-                <input type="submit" name="submit" value="=">
-            </tr>
-        </form>
-        <tr>
-            <input type="number" name="result" id="result" value="{{ res2 }}">
-        </tr>
-        <br>
-        <form action="{{ url_for('modmul') }}" method="post" enctype="multipart/form-data">
-            <tr>
-                <input type="number" name="num1" id="num1">
-            </tr>
-            <tr>
-                *
-            </tr>
-            <tr>
-                <input type="number" name="num2" id="num2">
-            </tr>
-            <tr>
-                mod
-            </tr>
-            <tr>
-                <input type="number" name="mod" id="mod">
-            </tr>
-            <tr>
-                <input type="submit" name="submit" value="=">
-            </tr>
-        </form>
-        <tr>
-            <input type="number" name="result" id="result" value="{{ res3 }}">
-        </tr>
+    <div class="container">
+        <div class="container-fluid">
+            <table>
+                <form action="{{ url_for('modadd') }}" method="post" enctype="multipart/form-data">
+                    <tr>
+                        <input type="number" class="number" name="num1" id="num1">
+                    </tr>
+                    <tr>
+                        +
+                    </tr>
+                    <tr>
+                        <input type="number" class="number" name="num2" id="num2">
+                    </tr>
+                    <tr>
+                        mod
+                    </tr>
+                    <tr>
+                        <input type="number" class="number" name="mod" id="mod">
+                    </tr>
+                    <tr>
+                        <input type="submit"  name="submit" class="submit" value="=">
+                    </tr>
+                    <tr>
+                        <input type="number" name="result" id="result" value="{{ res1 }}" disabled>
+                    </tr>
+                </form>
+                <br>
+                <form action="{{ url_for('modsub') }}" method="post" enctype="multipart/form-data">
+                    <tr>
+                        <input type="number" class="number" name="num1" id="num1">
+                    </tr>
+                    <tr>
+                        -
+                    </tr>
+                    <tr>
+                        <input type="number" class="number" name="num2" id="num2">
+                    </tr>
+                    <tr>
+                        mod
+                    </tr>
+                    <tr>
+                        <input type="number" class="number" name="mod" id="mod">
+                    </tr>
+                    <tr>
+                        <input type="submit" name="submit" class="submit" value="=">
+                    </tr>
+                </form>
+                <tr>
+                    <input type="number" name="result" id="result" value="{{ res2 }}" disabled>
+                </tr>
+                <br>
+                <form action="{{ url_for('modmul') }}" method="post" enctype="multipart/form-data">
+                    <tr>
+                        <input type="number" class="number" name="num1" id="num1">
+                    </tr>
+                    <tr>
+                        *
+                    </tr>
+                    <tr>
+                        <input type="number" class="number" name="num2" id="num2">
+                    </tr>
+                    <tr>
+                        mod
+                    </tr>
+                    <tr>
+                        <input type="number" class="number" name="mod" id="mod">
+                    </tr>
+                    <tr>
+                        <input type="submit" name="submit" class="submit" value="=">
+                    </tr>
+                </form>
+                <tr>
+                    <input type="number" class="number" name="result" id="result" value="{{ res3 }}" disabled>
+                </tr>
 
-        <br>
-        <form action="{{ url_for('nzs') }}" method="post" enctype="multipart/form-data">
-            <tr>
-                <input type="number" name="num1" id="num1">
-            </tr>
-            <tr>
-                <input type="number" name="num2" id="num2">
-            </tr>
-            <tr>
-                <input type="submit" name="submit" value="NZS">
-            </tr>
-        </form>
-        <tr>
-            <input type="number" name="result" id="result" value="{{ res4 }}">
-        </tr>
+                <br>
+                <form action="{{ url_for('nzs') }}" method="post" enctype="multipart/form-data">
+                    <tr>
+                        <input type="number" class="number" name="num1" id="num1">
+                    </tr>
+                    <tr>
+                        <input type="number" class="number" name="num2" id="num2">
+                    </tr>
+                    <tr>
+                        <input type="submit" name="submit" class="submit" value="NZS">
+                    </tr>
+                </form>
+                <tr>
+                    <input type="number" name="result" id="result" value="{{ res4 }}" disabled>
+                </tr>
 
-        <br>
-        <form action="{{ url_for('nzd') }}" method="post" enctype="multipart/form-data">
-            <tr>
-                <input type="number" name="num1" id="num1">
-            </tr>
-            <tr>
-                <input type="number" name="num2" id="num2">
-            </tr>
-            <tr>
-                <input type="submit" name="submit" value="NZD">
-            </tr>
-        </form>
-        <tr>
-            <input type="number" name="result" id="result" value="{{ res5 }}">
-        </tr>
-        <br>
-        <form action="{{ url_for('euler') }}" method="post" enctype="multipart/form-data">
-            <tr>
-                <input type="number" name="num1" id="num1">
-            </tr>
+                <br>
+                <form action="{{ url_for('nzd') }}" method="post" enctype="multipart/form-data">
+                    <tr>
+                        <input type="number" class="number" name="num1" id="num1">
+                    </tr>
+                    <tr>
+                        <input type="number" class="number" name="num2" id="num2">
+                    </tr>
+                    <tr>
+                        <input type="submit" name="submit" class="submit" value="NZD">
+                    </tr>
+                </form>
+                <tr>
+                    <input type="number" name="result" id="result" value="{{ res5 }}" disabled>
+                </tr>
+                <br>
+                <form action="{{ url_for('euler') }}" method="post" enctype="multipart/form-data">
+                    <tr>
+                        <input type="number" class="number" name="num1" id="num1">
+                    </tr>
 
-            <tr>
-                <input type="submit" name="submit" value="euler">
-            </tr>
-        </form>
-        <tr>
-            <input type="number" name="result" id="result" value="{{ res6 }}">
-        </tr>
-        <br>
+                    <tr>
+                        <input type="submit" name="submit" class="submit" value="euler">
+                    </tr>
+                </form>
+                <tr>
+                    <input type="number" name="result" id="result" value="{{ res6 }}" disabled>
+                </tr>
+                <br>
 
-        <form action="{{ url_for('inverse') }}" method="post" enctype="multipart/form-data">
-            <tr>
-                <input type="number" name="num1" id="num1">
-            </tr>
-            <tr>
-                mod
-            </tr>
-            <tr>
-                <input type="number" name="mod" id="mod">
-            </tr>
-            <tr>
-                <input type="submit" name="submit" value="a-1">
-            </tr>
-        </form>
-        <tr>
-            <input type="number" name="result" id="result" value="{{ res7 }}">
-        </tr>
-    </table>
+                <form action="{{ url_for('inverse') }}" method="post" enctype="multipart/form-data">
+                    <tr>
+                        <input type="number" class="number" name="num1" id="num1">
+                    </tr>
+                    <tr>
+                        mod
+                    </tr>
+                    <tr>
+                        <input type="number"  class="number" name="mod" id="mod">
+                    </tr>
+                    <tr>
+                        <input type="submit" name="submit" class="submit" value="a-1">
+                    </tr>
+                </form>
+                <tr>
+                    <input type="number" name="result" id="result" value="{{ res7 }}" disabled>
+                </tr>
+                <br>
+                <form action="{{ url_for('kongruencija') }}" method="post">
+                    <tr>Ax = B (mod m) </tr>
+                    <tr>
+                        <input type="number" name="num1" class="number" id="num1" placeholder="A">
+                    </tr>
+                    <tr>
+                        <input type="number" name="num2" class="number"  id="num2" placeholder="B">
+                    </tr>
+                    <tr>
+                        <input type="number" name="mod" class="number"  id="mod" placeholder="mod">
+                    </tr>
+                    <tr>
+                        <input type="submit" name="submit" class="submit"value="=">
+                    </tr>
+                </form>
+                <tr>
+                    <input type="number" name="result" id="result" value="{{ res8 }}" disabled>
+                </tr>
+
+                <br>
+                <form action="{{ url_for('blankship') }}" method="post">
+                    <tr> NZD ( Blankship ) </tr>
+                    <tr>
+                        <input type="number" class="number" name="num1" id="num1">
+                    </tr>
+                    <tr>
+                        <input type="number" class="number" name="num2" id="num2">
+                    </tr>
+                    <tr>
+                        <input type="submit" name="submit" class="submit" value="=">
+                        <p name="result"  class="presult"> {{ res9 }} </p>
+                    </tr>
+                </form>
+            </table>
+        </div>
+    </div>
 </body>
 
 </html>
