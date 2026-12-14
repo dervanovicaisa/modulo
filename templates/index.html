@@ -1,190 +1,208 @@
-<!DOCTYPE html>
-<html lang="en">
-
+<!doctype html>
+<html lang="sr-Latn">
 <head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Jednostavan kalkulator za modularnu aritmetiku, NZD, NZS i Eulerovu funkciju.">
+    <title>Kalkulator modularne aritmetike</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
-    <title>Modularni Kalkulator</title>
 </head>
-
 <body>
-    <div class="container">
-        <div class="container-fluid">
-            <table>
-                <form action="{{ url_for('modadd') }}" method="post" enctype="multipart/form-data">
-                    <tr>
-                        <input type="number" class="number" name="num1" id="num1">
-                    </tr>
-                    <tr>
-                        +
-                    </tr>
-                    <tr>
-                        <input type="number" class="number" name="num2" id="num2">
-                    </tr>
-                    <tr>
-                        mod
-                    </tr>
-                    <tr>
-                        <input type="number" class="number" name="mod" id="mod">
-                    </tr>
-                    <tr>
-                        <input type="submit"  name="submit" class="submit" value="=">
-                    </tr>
-                    <tr>
-                        <input type="number" name="result" id="result" value="{{ res1 }}" disabled>
-                    </tr>
-                </form>
-                <br>
-                <form action="{{ url_for('modsub') }}" method="post" enctype="multipart/form-data">
-                    <tr>
-                        <input type="number" class="number" name="num1" id="num1">
-                    </tr>
-                    <tr>
-                        -
-                    </tr>
-                    <tr>
-                        <input type="number" class="number" name="num2" id="num2">
-                    </tr>
-                    <tr>
-                        mod
-                    </tr>
-                    <tr>
-                        <input type="number" class="number" name="mod" id="mod">
-                    </tr>
-                    <tr>
-                        <input type="submit" name="submit" class="submit" value="=">
-                    </tr>
-                </form>
-                <tr>
-                    <input type="number" name="result" id="result" value="{{ res2 }}" disabled>
-                </tr>
-                <br>
-                <form action="{{ url_for('modmul') }}" method="post" enctype="multipart/form-data">
-                    <tr>
-                        <input type="number" class="number" name="num1" id="num1">
-                    </tr>
-                    <tr>
-                        *
-                    </tr>
-                    <tr>
-                        <input type="number" class="number" name="num2" id="num2">
-                    </tr>
-                    <tr>
-                        mod
-                    </tr>
-                    <tr>
-                        <input type="number" class="number" name="mod" id="mod">
-                    </tr>
-                    <tr>
-                        <input type="submit" name="submit" class="submit" value="=">
-                    </tr>
-                </form>
-                <tr>
-                    <input type="number" class="number" name="result" id="result" value="{{ res3 }}" disabled>
-                </tr>
+    {% set tools = [
+        {'id': 'modadd', 'group': 'Modularna aritmetika', 'name': 'Sabiranje', 'symbol': '+', 'title': 'Sabiranje modulo m', 'formula': '(a + b) mod m', 'description': 'Saberite dva broja i pronađite ostatak pri deljenju modulom.', 'example': '(8 + 5) mod 7 = 6', 'fields': [('num1', 'Prvi broj (a)', 'npr. 8'), ('num2', 'Drugi broj (b)', 'npr. 5'), ('mod', 'Modul (m)', 'npr. 7')]},
+        {'id': 'modsub', 'group': 'Modularna aritmetika', 'name': 'Oduzimanje', 'symbol': '−', 'title': 'Oduzimanje modulo m', 'formula': '(a − b) mod m', 'description': 'Oduzmite drugi broj od prvog i pronađite ostatak pri deljenju modulom.', 'example': '(2 − 5) mod 7 = 4', 'fields': [('num1', 'Prvi broj (a)', 'npr. 2'), ('num2', 'Drugi broj (b)', 'npr. 5'), ('mod', 'Modul (m)', 'npr. 7')]},
+        {'id': 'modmul', 'group': 'Modularna aritmetika', 'name': 'Množenje', 'symbol': '×', 'title': 'Množenje modulo m', 'formula': '(a × b) mod m', 'description': 'Pomnožite dva broja i pronađite ostatak pri deljenju modulom.', 'example': '(3 × 4) mod 7 = 5', 'fields': [('num1', 'Prvi broj (a)', 'npr. 3'), ('num2', 'Drugi broj (b)', 'npr. 4'), ('mod', 'Modul (m)', 'npr. 7')]},
+        {'id': 'inverse', 'group': 'Modularna aritmetika', 'name': 'Modularni inverz', 'symbol': 'a⁻¹', 'title': 'Modularni inverz', 'formula': 'a⁻¹ mod m', 'description': 'Pronađite broj koji pomnožen sa a daje ostatak 1 po modulu m.', 'example': '3⁻¹ mod 11 = 4', 'fields': [('num1', 'Broj (a)', 'npr. 3'), ('mod', 'Modul (m)', 'npr. 11')]},
+        {'id': 'kongruencija', 'group': 'Modularna aritmetika', 'name': 'Kongruencija', 'symbol': '≡', 'title': 'Linearna kongruencija', 'formula': 'Ax ≡ B (mod m)', 'description': 'Pronađite sva rešenja linearne kongruencije ili proverite da li rešenje postoji.', 'example': '3x ≡ 2 (mod 7) → x ≡ 3 (mod 7)', 'fields': [('num1', 'Koeficijent (A)', 'npr. 3'), ('num2', 'Vrednost (B)', 'npr. 2'), ('mod', 'Modul (m)', 'npr. 7')]},
+        {'id': 'nzd', 'group': 'Teorija brojeva', 'name': 'NZD', 'symbol': '÷', 'title': 'Najveći zajednički delilac', 'formula': 'NZD(a, b)', 'description': 'Pronađite najveći broj koji deli oba uneta broja.', 'example': 'NZD(24, 18) = 6', 'fields': [('num1', 'Prvi broj (a)', 'npr. 24'), ('num2', 'Drugi broj (b)', 'npr. 18')]},
+        {'id': 'nzs', 'group': 'Teorija brojeva', 'name': 'NZS', 'symbol': '∩', 'title': 'Najmanji zajednički sadržalac', 'formula': 'NZS(a, b)', 'description': 'Pronađite najmanji pozitivni zajednički sadržalac dva broja.', 'example': 'NZS(6, 8) = 24', 'fields': [('num1', 'Prvi broj (a)', 'npr. 6'), ('num2', 'Drugi broj (b)', 'npr. 8')]},
+        {'id': 'euler', 'group': 'Teorija brojeva', 'name': 'Eulerova funkcija', 'symbol': 'φ', 'title': 'Eulerova funkcija', 'formula': 'φ(n)', 'description': 'Izračunajte koliko je pozitivnih celih brojeva do n uzajamno prosto sa n.', 'example': 'φ(36) = 12', 'fields': [('num1', 'Broj (n)', 'npr. 36')]},
+        {'id': 'blankship', 'group': 'Teorija brojeva', 'name': 'Bézoutov identitet', 'symbol': 'ax', 'title': 'Bézoutov identitet', 'formula': 'NZD(a, b) = x·a + y·b', 'description': 'Prikažite NZD kao zbir celobrojnih umnožaka unetih brojeva.', 'example': 'NZD(30, 21) = (−2) × 30 + 3 × 21', 'fields': [('num1', 'Prvi broj (a)', 'npr. 30'), ('num2', 'Drugi broj (b)', 'npr. 21')]}
+    ] %}
+    {% set requested_tool = active_tool or request.args.get('tool', 'modadd') %}
+    {% set selected = (tools | selectattr('id', 'equalto', requested_tool) | list | first) or tools[0] %}
 
-                <br>
-                <form action="{{ url_for('nzs') }}" method="post" enctype="multipart/form-data">
-                    <tr>
-                        <input type="number" class="number" name="num1" id="num1">
-                    </tr>
-                    <tr>
-                        <input type="number" class="number" name="num2" id="num2">
-                    </tr>
-                    <tr>
-                        <input type="submit" name="submit" class="submit" value="NZS">
-                    </tr>
-                </form>
-                <tr>
-                    <input type="number" name="result" id="result" value="{{ res4 }}" disabled>
-                </tr>
-
-                <br>
-                <form action="{{ url_for('nzd') }}" method="post" enctype="multipart/form-data">
-                    <tr>
-                        <input type="number" class="number" name="num1" id="num1">
-                    </tr>
-                    <tr>
-                        <input type="number" class="number" name="num2" id="num2">
-                    </tr>
-                    <tr>
-                        <input type="submit" name="submit" class="submit" value="NZD">
-                    </tr>
-                </form>
-                <tr>
-                    <input type="number" name="result" id="result" value="{{ res5 }}" disabled>
-                </tr>
-                <br>
-                <form action="{{ url_for('euler') }}" method="post" enctype="multipart/form-data">
-                    <tr>
-                        <input type="number" class="number" name="num1" id="num1">
-                    </tr>
-
-                    <tr>
-                        <input type="submit" name="submit" class="submit" value="euler">
-                    </tr>
-                </form>
-                <tr>
-                    <input type="number" name="result" id="result" value="{{ res6 }}" disabled>
-                </tr>
-                <br>
-
-                <form action="{{ url_for('inverse') }}" method="post" enctype="multipart/form-data">
-                    <tr>
-                        <input type="number" class="number" name="num1" id="num1">
-                    </tr>
-                    <tr>
-                        mod
-                    </tr>
-                    <tr>
-                        <input type="number"  class="number" name="mod" id="mod">
-                    </tr>
-                    <tr>
-                        <input type="submit" name="submit" class="submit" value="a-1">
-                    </tr>
-                </form>
-                <tr>
-                    <input type="number" name="result" id="result" value="{{ res7 }}" disabled>
-                </tr>
-                <br>
-                <form action="{{ url_for('kongruencija') }}" method="post">
-                    <tr>Ax = B (mod m) </tr>
-                    <tr>
-                        <input type="number" name="num1" class="number" id="num1" placeholder="A">
-                    </tr>
-                    <tr>
-                        <input type="number" name="num2" class="number"  id="num2" placeholder="B">
-                    </tr>
-                    <tr>
-                        <input type="number" name="mod" class="number"  id="mod" placeholder="mod">
-                    </tr>
-                    <tr>
-                        <input type="submit" name="submit" class="submit"value="=">
-                    </tr>
-                </form>
-                <tr>
-                    <input type="number" name="result" id="result" value="{{ res8 }}" disabled>
-                </tr>
-
-                <br>
-                <form action="{{ url_for('blankship') }}" method="post">
-                    <tr> NZD ( Blankship ) </tr>
-                    <tr>
-                        <input type="number" class="number" name="num1" id="num1">
-                    </tr>
-                    <tr>
-                        <input type="number" class="number" name="num2" id="num2">
-                    </tr>
-                    <tr>
-                        <input type="submit" name="submit" class="submit" value="=">
-                        <p name="result"  class="presult"> {{ res9 }} </p>
-                    </tr>
-                </form>
-            </table>
+    <a class="skip-link" href="#kalkulator">Pređi na kalkulator</a>
+    <header class="site-header">
+        <div class="page-width header-inner">
+            <a class="brand" href="{{ url_for('home') }}" aria-label="SmartCalculator, početna">
+                <span class="brand-mark" aria-hidden="true">⌘</span>
+                <span>smart<span class="brand-accent">calculator</span><small>MATEMATIKA BEZ MUKA</small></span>
+            </a>
+            <span class="header-note"><span class="status-dot"></span> Vaš mali matematički pomagač</span>
         </div>
-    </div>
-</body>
+    </header>
 
+    <main class="page-width">
+        <section class="intro" aria-labelledby="page-title">
+            <div class="intro-copy">
+                <p class="eyebrow"><span aria-hidden="true">✦</span> JEDNOSTAVNIJE DO REŠENJA</p>
+                <h1 id="page-title">Matematika, <span>malo lakša.</span></h1>
+                <p>Od ostataka do kongruencija — izaberite računsku operaciju, unesite brojeve i prepustite računanje nama.</p>
+            </div>
+            <div class="intro-art" aria-hidden="true">
+                <span class="art-sparkle">✳</span>
+                <span class="art-card art-card-back">÷</span>
+                <span class="art-card art-card-front">%</span>
+                <span class="art-dot"></span>
+            </div>
+        </section>
+
+        <div class="workspace" id="kalkulator">
+            <aside class="operation-panel">
+                <div class="panel-heading">
+                    <div>
+                        <p class="section-label">VAŠ ALAT</p>
+                        <h2>Izaberite operaciju</h2>
+                    </div>
+                    <span class="operation-count">09</span>
+                </div>
+                <form class="mobile-operation-picker" action="{{ url_for('home') }}#calculator-title" method="get">
+                    <label for="operation-select">Operacija</label>
+                    <div class="mobile-picker-controls">
+                        <select id="operation-select" name="tool">
+                            {% for group in ['Modularna aritmetika', 'Teorija brojeva'] %}
+                            <optgroup label="{{ group }}">
+                                {% for tool in tools if tool.group == group %}
+                                <option value="{{ tool.id }}" {% if selected.id == tool.id %}selected{% endif %}>{{ tool.name }}</option>
+                                {% endfor %}
+                            </optgroup>
+                            {% endfor %}
+                        </select>
+                        <button type="submit">Otvori</button>
+                    </div>
+                </form>
+                <nav aria-label="Izbor matematičke operacije">
+                    {% for group in ['Modularna aritmetika', 'Teorija brojeva'] %}
+                    <p class="nav-group">{{ group }}</p>
+                    <ul class="operation-list">
+                        {% for tool in tools if tool.group == group %}
+                        <li>
+                            <a class="operation-link{% if selected.id == tool.id %} is-active{% endif %}"
+                               href="{{ url_for('home', tool=tool.id) }}#kalkulator"
+                               {% if selected.id == tool.id %}aria-current="page"{% endif %}>
+                                <span class="operation-icon" aria-hidden="true">{{ tool.symbol }}</span>
+                                <span>{{ tool.name }}</span>
+                                {% if selected.id == tool.id %}<span class="selected-indicator" aria-hidden="true"></span>{% endif %}
+                            </a>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% endfor %}
+                </nav>
+                <p class="sidebar-note"><span aria-hidden="true">✦</span> Mali koraci, veliki rezultati.</p>
+            </aside>
+
+            <section class="calculator-panel" aria-labelledby="calculator-title">
+                <div class="calculator-header">
+                    <div>
+                        <p class="section-label"><span class="label-dot"></span> KALKULATOR</p>
+                        <h2 id="calculator-title">{{ selected.title }}</h2>
+                        <p class="calculator-description">{{ selected.description }}</p>
+                    </div>
+                    <span class="formula-badge">{{ selected.formula }}</span>
+                </div>
+
+                <div class="calculator-content">
+                    <div class="step-heading" id="unos">
+                        <span class="step-number">01</span>
+                        <div>
+                            <h3>Unesite vrednosti</h3>
+                            <p>Popunite polja ispod da započnete računanje.</p>
+                        </div>
+                    </div>
+
+                    {% if error %}
+                    <div class="notice notice-error" role="alert">
+                        <span class="notice-icon" aria-hidden="true">!</span>
+                        <div><strong>Proverite unos</strong><p>{{ error }}</p></div>
+                    </div>
+                    {% endif %}
+
+                    <form action="{{ url_for(selected.id) }}#unos" method="post">
+                        <div class="field-grid">
+                            {% for name, label, placeholder in selected.fields %}
+                            <div class="field">
+                                <label for="{{ selected.id }}-{{ name }}">{{ label }}</label>
+                                <input
+                                    id="{{ selected.id }}-{{ name }}"
+                                    name="{{ name }}"
+                                    type="text"
+                                    autocomplete="off"
+                                    spellcheck="false"
+                                    pattern="(-|\+)?[0-9]+"
+                                    title="Unesite ceo broj, na primer -5 ili 12."
+                                    placeholder="{{ placeholder }}"
+                                    required
+                                    value="{{ form_values.get(name, '') if active_tool == selected.id else '' }}"
+                                    aria-describedby="input-help">
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <p class="input-help" id="input-help">
+                            <span class="info-icon" aria-hidden="true">i</span>
+                            {% if selected.id == 'euler' %}
+                            Unesite ceo broj od 1 do 1.000.000.000.000.
+                            {% elif selected.id == 'inverse' %}
+                            Unesite cele brojeve; modul mora biti veći od 1.
+                            {% elif selected.id in ['modadd', 'modsub', 'modmul', 'kongruencija'] %}
+                            Unesite cele brojeve; modul mora biti pozitivan.
+                            {% else %}
+                            Unesite cele brojeve; prihvaćeni su i negativni brojevi.
+                            {% endif %}
+                            Brojevi mogu imati do 256 cifara.
+                        </p>
+                        <button class="calculate-button" type="submit">
+                            <span>Izračunaj</span><span class="button-arrow" aria-hidden="true">→</span>
+                        </button>
+                    </form>
+
+                    <div class="result-section">
+                        <div class="step-heading result-heading">
+                            <span class="step-number">02</span>
+                            <div>
+                                <h3>Rezultat</h3>
+                                <p>{% if active_tool == selected.id and result is not none %}Ishod vašeg računanja.{% else %}Vaše rešenje će se pojaviti ovde.{% endif %}</p>
+                            </div>
+                        </div>
+                        {% if active_tool == selected.id and result is not none %}
+                        <div class="result-box has-result">
+                            <span class="result-icon" aria-hidden="true">=</span>
+                            <div>
+                                <span class="result-label">ISHOD</span>
+                                <p class="result-value" role="status">{{ result }}</p>
+                            </div>
+                        </div>
+                        {% else %}
+                        <div class="result-box">
+                            <span class="result-icon" aria-hidden="true">=</span>
+                            <div>
+                                <span class="result-label">REZULTAT</span>
+                                <p class="result-placeholder">Spremno za računanje</p>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </section>
+
+            <aside class="help-panel" aria-labelledby="help-title">
+                <div class="help-icon" aria-hidden="true">✳</div>
+                <p class="section-label">MALI PODSETNIK</p>
+                <h2 id="help-title">Kako funkcioniše?</h2>
+                <p>Izaberite operaciju, unesite tražene vrednosti i kliknite na <strong>Izračunaj</strong>.</p>
+                <div class="example">
+                    <span>PRIMER ZA OVU OPERACIJU</span>
+                    <p>{{ selected.example }}</p>
+                </div>
+                <p class="help-footnote">Rezultat se prikazuje odmah ispod polja za unos.</p>
+            </aside>
+        </div>
+    </main>
+
+    <footer class="page-width footer">
+        <span><span class="footer-mark" aria-hidden="true">✳</span> SmartCalculator</span>
+        <span>Napravljeno za lakše računanje.</span>
+    </footer>
+</body>
 </html>

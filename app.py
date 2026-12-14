@@ -1,181 +1,224 @@
 import math
 import re
-from flask import Flask, render_template, url_for, request, redirect
-from werkzeug.wrappers import response
+
+from flask import Flask, render_template, request
+
 app = Flask(__name__)
+app.config["MAX_CONTENT_LENGTH"] = 16 * 1024
+
+MAX_INTEGER_DIGITS = 256
+MAX_EULER_INPUT = 1_000_000_000_000
 
 
-def nzd_rek(a, b):
-    if a == 0:
-        return b
-    return int(nzd_rek(b % a, a))
+class CalculationInputError(ValueError):
+    pass
 
 
-def upper(matrix):
-    while(matrix[0][0] != 0 and matrix[1][0] != 0):
-        if(matrix[0][0] >= matrix[1][0]):
-            q = int(matrix[0][0]/matrix[1][0])
-            matrix[0][0] = matrix[0][0]-q*matrix[1][0]
-            matrix[0][1] = matrix[0][1]-q*matrix[1][1]
-            matrix[0][2] = matrix[0][2]-q*matrix[1][2]
-        else:
-            r = int(matrix[1][0]/matrix[0][0])
-            matrix[1][0] = matrix[1][0]-r*matrix[0][0]
-            matrix[1][1] = matrix[1][1]-r*matrix[0][1]
-            matrix[1][2] = matrix[1][2]-r*matrix[0][2]
-    print(matrix)
+def read_integer(name, label):
+    value = request.form.get(name, "").strip()
+    if not re.fullmatch(r"[+-]?[0-9]+", value):
+        raise CalculationInputError(f"Unesite ceo broj za polje „{label}“.")
+
+    digits = value.lstrip("+-")
+    if len(digits) > MAX_INTEGER_DIGITS:
+        raise CalculationInputError(
+            f"Broj u polju „{label}“ može imati najviše {MAX_INTEGER_DIGITS} cifara."
+        )
+    return int(value)
+
+
+def read_modulus():
+    modulus = read_integer("mod", "modul")
+    if modulus <= 0:
+        raise CalculationInputError("Modul mora biti pozitivan ceo broj.")
+    return modulus
+
+
+def render_calculation(tool, calculate):
+    form_values = {
+        name: request.form.get(name, "")
+        for name in ("num1", "num2", "mod")
+    }
+    try:
+        result = str(calculate())
+        error = None
+        status = 200
+    except CalculationInputError as exc:
+        result = None
+        error = str(exc)
+        status = 400
+
+    return (
+        render_template(
+            "index.html",
+            active_tool=tool,
+            result=result,
+            error=error,
+            form_values=form_values,
+        ),
+        status,
+    )
+
+
+def euler_totient(n):
+    result = n
+    factor = 2
+    remaining = n
+    while factor * factor <= remaining:
+        if remaining % factor == 0:
+            while remaining % factor == 0:
+                remaining //= factor
+            result -= result // factor
+        factor += 1
+    if remaining > 1:
+        result -= result // remaining
+    return result
+
+
+def solve_linear_congruence(a, b, modulus):
+    divisor = math.gcd(a, modulus)
+    if b % divisor:
+        return "Nema rešenja za unete vrednosti."
+
+    period = modulus // divisor
+    if period == 1:
+        return "Svaki ceo broj je rešenje."
+
+    solution = (
+        (b // divisor) * pow(a // divisor, -1, period)
+    ) % period
+    return f"x ≡ {solution} (mod {period})"
+
+
+def extended_gcd(a, b):
+    old_remainder, remainder = abs(a), abs(b)
+    old_a, current_a = 1, 0
+    old_b, current_b = 0, 1
+
+    while remainder:
+        quotient = old_remainder // remainder
+        old_remainder, remainder = (
+            remainder,
+            old_remainder - quotient * remainder,
+        )
+        old_a, current_a = current_a, old_a - quotient * current_a
+        old_b, current_b = current_b, old_b - quotient * current_b
+
+    if a < 0:
+        old_a = -old_a
+    if b < 0:
+        old_b = -old_b
+    return old_remainder, old_a, old_b
 
 
 @app.route("/")
 def home():
-    return render_template('index.html')
+    return render_template(
+        "index.html",
+        active_tool=None,
+        result=None,
+        error=None,
+        form_values={},
+    )
 
-# if __name__ == "__main__":
-#     app.run(debug=True)
 
-
-@app.route("/modadd", methods=['POST'])
+@app.route("/modadd", methods=["POST"])
 def modadd():
-    if request.method == "POST":
-
-        num1 = int(request.form['num1'])
-        num2 = int(request.form['num2'])
-        mod = int(request.form['mod'])
-        if num1 > 0 and num2 > 0 and mod > 0:
-         result = (num1+num2) % mod
-        else:
-         result = "NaN"
-    return render_template('index.html', res1=result)
+    return render_calculation(
+        "modadd",
+        lambda: (read_integer("num1", "prvi broj")
+                 + read_integer("num2", "drugi broj")) % read_modulus(),
+    )
 
 
-@app.route("/modsub", methods=['POST'])
+@app.route("/modsub", methods=["POST"])
 def modsub():
-    if request.method == "POST":
-
-        num1 = int(request.form['num1'])
-        num2 = int(request.form['num2'])
-        mod = int(request.form['mod'])
-        if num1 > 0 and num2 > 0 and mod > 0:
-         result = (num1-num2) % mod
-        else:
-         result = "NaN"
-    return render_template('index.html', res2=result)
+    return render_calculation(
+        "modsub",
+        lambda: (read_integer("num1", "prvi broj")
+                 - read_integer("num2", "drugi broj")) % read_modulus(),
+    )
 
 
-@app.route("/modmul", methods=['POST'])
+@app.route("/modmul", methods=["POST"])
 def modmul():
-    if request.method == "POST":
-
-        num1 = int(request.form['num1'])
-        num2 = int(request.form['num2'])
-        mod = int(request.form['mod'])
-        if num1 > 0 and num2 > 0 and mod > 0:
-         result = (int(num1)*int(num2)) % int(mod)
-        else:
-         result = "NaN"
-    return render_template('index.html', res3=result)
+    return render_calculation(
+        "modmul",
+        lambda: (read_integer("num1", "prvi broj")
+                 * read_integer("num2", "drugi broj")) % read_modulus(),
+    )
 
 
-@app.route("/nzs", methods=['POST'])
+@app.route("/nzs", methods=["POST"])
 def nzs():
-    if request.method == "POST":
+    def calculate():
+        first = read_integer("num1", "prvi broj")
+        second = read_integer("num2", "drugi broj")
+        if first == 0 or second == 0:
+            return 0
+        return abs(first // math.gcd(first, second) * second)
 
-        x = int(request.form['num1'])
-        y = int(request.form['num2'])
-        if x > 0 and y > 0:
-         if x > y:
-            greater = x
-         else:
-            greater = y
-
-         while(True):
-            if((greater % x == 0) and (greater % y == 0)):
-                lcm = greater
-                break
-            greater += 1
-        else:
-         result = "NaN"
-
-    return render_template('index.html', res4=lcm)
+    return render_calculation("nzs", calculate)
 
 
-@app.route("/nzd", methods=['POST'])
+@app.route("/nzd", methods=["POST"])
 def nzd():
-    if request.method == "POST":
-
-        x = int(request.form['num1'])
-        y = int(request.form['num2'])
-        if x > 0 and y > 0:
-         result = math.gcd(x, y)
-        else:
-         result = "NaN"
-        return render_template('index.html', res5=result)
+    return render_calculation(
+        "nzd",
+        lambda: math.gcd(
+            read_integer("num1", "prvi broj"),
+            read_integer("num2", "drugi broj"),
+        ),
+    )
 
 
-@app.route("/euler", methods=['POST'])
+@app.route("/euler", methods=["POST"])
 def euler():
-    if request.method == "POST":
-        n = int(request.form['num1'])
-        if(n > 1000012337 or n < 1):
-            num = "NaN"
-        else:
-            i = 1
-            num = 0
-            while(n+1 != i):
-                if(nzd_rek(n, i) == 1):
-                    num = num+1
-                i = i+1
+    def calculate():
+        number = read_integer("num1", "n")
+        if not 1 <= number <= MAX_EULER_INPUT:
+            raise CalculationInputError(
+                f"n mora biti između 1 i {MAX_EULER_INPUT:,}.".replace(",", ".")
+            )
+        return euler_totient(number)
 
-            return render_template('index.html', res6=num)
+    return render_calculation("euler", calculate)
 
 
-@app.route("/inverse", methods=['POST'])
+@app.route("/inverse", methods=["POST"])
 def inverse():
-    if request.method == "POST":
-        x = int(request.form['num1'])
-        m = int(request.form['mod'])
-        for i in range(1, m):
-         if (((x%m) * (i%m)) % m == 1):
-            result = i
-    return render_template('index.html', res7=result)
+    def calculate():
+        number = read_integer("num1", "broj")
+        modulus = read_modulus()
+        if modulus == 1:
+            raise CalculationInputError("Modul inverznog elementa mora biti veći od 1.")
+        if math.gcd(number, modulus) != 1:
+            return "Broj nema inverzni element za ovaj modul (NZD nije 1)."
+        return pow(number, -1, modulus)
 
-@app.route("/kongruencija", methods=['POST'])
+    return render_calculation("inverse", calculate)
+
+
+@app.route("/kongruencija", methods=["POST"])
 def kongruencija():
-    if request.method == "POST":
-        x = int(request.form['num1'])
-        y = int(request.form['num2'])
-        m = int(request.form['mod'])
-        nzd = nzd_rek(x, m)
-        a = x/nzd
-        b = y/nzd
-        mod = m/nzd
+    def calculate():
+        coefficient = read_integer("num1", "A")
+        value = read_integer("num2", "B")
+        modulus = read_modulus()
+        return solve_linear_congruence(coefficient, value, modulus)
 
-        if nzd_rek(a, mod) != 1 or m < 1 or y < 1 or x < 1:
-            result = "NnN"
-        else:
-            if a >= b:
-                matrix = [[a, 1, 0], [mod, 0, 1]]
-            else:
-                matrix = [[mod, 0, 1], [a, 1, 0]]
-                upper(matrix)
-            if matrix[0][0] > 0:
-                result = (matrix[0][1]*(y/nzd)) % m
-            else:
-                result = (matrix[1][1]*(y/nzd)) % m
+    return render_calculation("kongruencija", calculate)
 
-    return render_template('index.html', res8=result)
 
-@app.route("/blankship", methods=['POST'])
-
+@app.route("/blankship", methods=["POST"])
 def blankship():
-     if request.method == "POST":
-        a = int(request.form['num1'])
-        b = int(request.form['num2'])
-        matrix = [[a,1,0],[b,0,1]]
-        upper(matrix)
-        if matrix[0][0]>0 :
-             result = "b_result_1", str(matrix[0][0])+'='+'('+str(matrix[0][1])+')'+''+str(a)+'+'+'('+str(matrix[0][2])+')'+''+str(b)
-        else: 
-            result = "b_result_1", str(matrix[1][0])+'='+'('+str(matrix[1][1])+')'+''+str(a)+'+'+'('+str(matrix[1][2])+')'+''+str(b)
+    def calculate():
+        first = read_integer("num1", "prvi broj")
+        second = read_integer("num2", "drugi broj")
+        divisor, first_coefficient, second_coefficient = extended_gcd(first, second)
+        return (
+            f"{divisor} = ({first_coefficient}) × {first} "
+            f"+ ({second_coefficient}) × {second}"
+        )
 
-     return render_template('index.html', res9=result)
+    return render_calculation("blankship", calculate)
